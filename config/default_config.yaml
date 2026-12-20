@@ -1,0 +1,46 @@
+pipeline:
+  alpha: 0.05
+  min_sample_size: 30
+  normality_large_n_threshold: 500
+  small_n_warning_threshold: 8
+  trimmed_mean_proportion: 0.1
+  multitest_method: "fdr_bh"
+  random_seed: 42
+
+preprocessing:
+  drop_columns:
+    - "first_agent_login"
+    - "last_agent_login"
+
+periods:
+  baseline_label: "baseline"
+  target_label: "target"
+  timestamp_column: "created_at"
+  completion_timestamp_column: "resolved_at"
+
+dimensions:
+  - "support_tier"
+  - "service"
+  - "region"
+  - "root_cause_category"
+  - "case_domain"
+  - "amazon_internal_case"
+  - "severity"
+
+kpis:
+  duration_metric: "handle_time_minutes"
+  rate_metric: "sla_breached"
+  volume_metric: "case_id"
+
+causal:
+  graph_path: "config/causal_graph.gml"
+  treatment_col: "is_target_period"
+  outcome_col: "handle_time_minutes"
+  confounders:
+    - "support_tier"
+    - "service"
+    - "region"
+    - "severity"
+    - "case_domain"
+    - "amazon_internal_case"
+  bootstrap_samples: 100
