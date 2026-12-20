@@ -145,7 +145,7 @@ if p1_idx == p2_idx:
     st.warning("Select two different periods to run period-over-period comparison.")
     st.stop()
 
-run_clicked = st.button("🚀 Run Automated RCA Pipeline", type="primary", use_container_width=True)
+run_clicked = st.button("🚀 Run Automated RCA Pipeline", type="primary", width="stretch")
 
 if not run_clicked and "last_report" not in st.session_state:
     st.info("Choose **Weekly / Monthly / Yearly**, pick two periods and a target metric, then click **Run Automated RCA Pipeline**.")
@@ -277,9 +277,9 @@ with tab1:
                 title=f"Top FDR-Significant Drivers of {report.target_metric} Change",
                 hover_data=["P1 n", "P2 n", "P1 Mean", "P2 Mean", "Test", "Adjusted p-value"],
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
 
-        st.dataframe(seg_df.drop(columns=["Label"]), use_container_width=True, hide_index=True)
+        st.dataframe(seg_df.drop(columns=["Label"]), width="stretch", hide_index=True)
 
     if report.held_out_segments:
         with st.expander(f"Held-out Sparse Segments (n < {min_n}): {len(report.held_out_segments)}"):
@@ -302,7 +302,7 @@ with tab2:
         opacity=0.6,
         title=f"Distribution Comparison: {report.target_metric}",
     )
-    st.plotly_chart(fig_hist, use_container_width=True)
+    st.plotly_chart(fig_hist, width="stretch")
 
     bp = report.baseline_profile
     tp = report.target_profile
@@ -330,7 +330,7 @@ with tab2:
                 round(bp.std, 3),
                 round(bp.variance, 3),
                 round(bp.iqr, 3),
-                round(bp.normalized_mad, 3),
+                round(bp.mad_normalized, 3),
                 round(bp.skewness, 3),
                 round(bp.excess_kurtosis, 3),
                 bp.is_heavy_tailed,
@@ -344,7 +344,7 @@ with tab2:
                 round(tp.std, 3),
                 round(tp.variance, 3),
                 round(tp.iqr, 3),
-                round(tp.normalized_mad, 3),
+                round(tp.mad_normalized, 3),
                 round(tp.skewness, 3),
                 round(tp.excess_kurtosis, 3),
                 tp.is_heavy_tailed,
@@ -352,7 +352,7 @@ with tab2:
             ],
         }
     )
-    st.dataframe(prof_df, use_container_width=True, hide_index=True)
+    st.dataframe(prof_df, width="stretch", hide_index=True)
 
 with tab3:
     if report.causal_estimate is None:
@@ -372,21 +372,24 @@ with tab3:
                     {
                         "Refutation Check": "Placebo Treatment",
                         "Estimated ATE": round(rr.placebo_ate, 4),
+                        "Bootstrap SD": None,
                         "Passed": rr.placebo_passed,
                     },
                     {
                         "Refutation Check": "Random Common Cause",
                         "Estimated ATE": round(rr.random_common_cause_ate, 4),
+                        "Bootstrap SD": None,
                         "Passed": rr.random_common_cause_passed,
                     },
                     {
                         "Refutation Check": "Bootstrap Resampling",
-                        "Estimated ATE": f"{rr.bootstrap_mean_ate:.4f} ± {rr.bootstrap_std_ate:.4f}",
+                        "Estimated ATE": round(rr.bootstrap_mean_ate, 4),
+                        "Bootstrap SD": round(rr.bootstrap_std_ate, 4),
                         "Passed": True,
                     },
                 ]
             )
-            st.dataframe(ref_df, use_container_width=True, hide_index=True)
+            st.dataframe(ref_df, width="stretch", hide_index=True)
 
 with tab4:
     if "current_status" in df_clean.columns:
@@ -409,7 +412,7 @@ with tab4:
             barmode="group",
             title="Case Status Mix Across Selected Periods",
         )
-        st.plotly_chart(fig_flow, use_container_width=True)
+        st.plotly_chart(fig_flow, width="stretch")
 
         state_cols = [
             c
@@ -425,6 +428,6 @@ with tab4:
         ]
         if state_cols:
             summary_flow = flow_df.groupby("Period")[state_cols].mean().round(2).T
-            st.dataframe(summary_flow, use_container_width=True)
+            st.dataframe(summary_flow, width="stretch")
     else:
         st.info("Case flow columns (`current_status`, `case_state_path`) not present in this dataset.")

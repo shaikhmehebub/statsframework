@@ -19,7 +19,7 @@ dependencies = [
     "networkx>=3.1",
     "dowhy>=0.11.0",
     "pyyaml>=6.0.0",
-    "streamlit>=1.35.0",
+    "streamlit>=1.51.0",
     "plotly>=5.20.0",
 ]
 

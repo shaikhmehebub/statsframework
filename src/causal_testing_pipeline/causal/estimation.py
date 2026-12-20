@@ -46,8 +46,17 @@ def estimate_causal_effect(
         )
         ate = float(estimate.value)
         ci = estimate.get_confidence_intervals()
-        ci_lower = float(ci[0]) if ci is not None else ate
-        ci_upper = float(ci[1]) if ci is not None else ate
+        if ci is None:
+            ci_lower = ci_upper = ate
+        else:
+            ci_values = np.asarray(ci, dtype=float).reshape(-1)
+            if ci_values.size != 2:
+                raise ValueError(
+                    "Expected two confidence interval bounds from DoWhy, "
+                    f"received shape {np.asarray(ci).shape}."
+                )
+            ci_lower = float(ci_values[0])
+            ci_upper = float(ci_values[1])
         return CausalEstimateResult(
             ate=ate,
             ci_lower=ci_lower,
